@@ -13,3 +13,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Montagem normativa gerada pelo cccp versionada: `.gost/GOST.md` e `.gost/rules.toml` (Lilya 2.3.0).
 - Licença do código: GPL-3.0 (decisão da Lumen, 2026-12-14); banner institucional em `site/assets/banner.png` sob CC-BY-SA-4.0 (`LICENSE-MEDIA`).
 - CI de conformidade em `.forgejo/workflows/ci.yml` (imagem hermética `gost-ci-rust`, auditoria `cccp check --strict`); a CI de código nasce com o primeiro `Cargo.toml` (ticket #3).
+- Fechamento do Dia Zero (ticket #1) com laudo de quatro seções na fase 9.
