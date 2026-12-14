@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  conformidade:
+    name: "Conformidade GOST — cccp check --strict"
+    runs-on: ubuntu-latest
+    container:
+      # Imagem hermética da fábrica (cccp + lunokhod dentro): nenhum passo
+      # de instalação de dependências é permitido neste workflow.
+      image: gambi.2lp.in/lumen/gost-ci-rust:latest
+    env:
+      no_proxy: "localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in"
+      NO_PROXY: "localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in"
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Decisão da Lumen (2026-12-14, ticket esporo#1): instalar os hooks do
+      # Maestro logo depois do clone para a KOLLONTAI-018 não falhar no
+      # ambiente da CI — no runner não há quem os instale à mão, como há
+      # no clone de desenvolvimento. Forma canônica da CLI: --install.
+      - name: "Instalar hooks do Maestro (KOLLONTAI-018)"
+        run: cccp hook --install
+
+      # KOLLONTAI-005 cobra a checagem de formatação no workflow desde o
+      # primeiro dia. Enquanto não há Cargo.toml, o passo se abstém; ele
+      # ativa sozinho quando o primeiro código Rust nascer (ticket esporo#3).
+      - name: "Format Check (quando houver código Rust)"
+        run: |
+          if [ -f Cargo.toml ]; then
+            cargo fmt --check
+          else
+            echo "Sem Cargo.toml por enquanto: checagem de formatação em espera (ticket esporo#3)."
+          fi
+
+      - name: "Auditoria de conformidade (GOST / Lilya 2.3.0)"
+        run: cccp check --strict

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "slug": "esporo",
+  "title": "Esporo",
+  "site_type": "app",
+  "tagline": "Agente de monitoramento triangulado da infra autohospedada",
+  "summary": "Um esporo em cada obi sonda os serviços, troca heartbeat com os pares e só alerta com concordância de 2 de 3.",
+  "abstract": "O Esporo é o agente de monitoramento contínuo da infra autohospedada do ecossistema Tulipa. Três nós idênticos (obizero, obione, obitwo) executam o mesmo binário Rust, sondam os serviços vigiados, trocam heartbeat entre si e confirmam incidentes por quórum de 2 de 3, distinguindo queda de serviço, queda de host e problema do observador. Os alertas saem por canais redundantes e independentes: Home Assistant, e-mail via Lauda, e-mail direto via smtp2go para caixa externa, ntfy e bot de Telegram. O primeiro serviço vigiado é o Gossnab.",
+  "tags": [
+    "esporo",
+    "monitoring",
+    "healthcheck",
+    "quorum",
+    "rust",
+    "tulipa"
+  ],
+  "icon": "👀",
+  "theme": {
+    "bg_color": "#11111b",
+    "accent_color": "#a6da95"
+  }
+}

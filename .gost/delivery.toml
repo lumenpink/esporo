@@ -1,0 +1,8 @@
+# Manifesto Declarativo de Continuous Deployment (CD) — Perfil Lilya
+# Um esporo por obi (mesma stack, identidade do no por configuracao).
+# A implantacao em si e ticket do tulipa-infra (#140); este manifesto
+# apenas declara o destino, nao executa nada.
+[services]
+stack = "esporo"
+nodes = ["obizero", "obione", "obitwo"]
+healthz = "http://127.0.0.1:8471/healthz"
