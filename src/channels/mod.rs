@@ -109,3 +109,16 @@ pub fn required(
         .filter(|v| !v.is_empty())
         .ok_or_else(|| ChannelError::MissingConfig(key.to_string()))
 }
+
+/// Despacha o alerta por todos os canais, coletando o resultado
+/// por canal: a falha de um nunca bloqueia os demais (ticket #10).
+pub fn dispatch(
+    alert: &Alert,
+    channels: &[Box<dyn AlertChannel>],
+    poster: &dyn HttpPoster,
+) -> Vec<(ChannelKind, Result<(), ChannelError>)> {
+    channels
+        .iter()
+        .map(|ch| (ch.kind(), ch.send(alert, poster)))
+        .collect()
+}
