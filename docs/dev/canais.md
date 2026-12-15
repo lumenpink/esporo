@@ -24,3 +24,8 @@ Documento permanente do Esporo. Regras comuns a todos os canais
 
 - E-mail em Markdown via `POST /compose` da API do Lauda (`{from, to, subject, body}`), sempre em Markdown, nunca HTML pronto; o Papeli renderiza o papel timbrado no servidor.
 - Base `ESPORO_LAUDA_URL` (padrao `https://lauda.lohn.in`, HTTPS padrao, nunca portas internas), Bearer em `ESPORO_LAUDA_TOKEN`, remetente/destinatario em `ESPORO_ALERT_FROM`/`ESPORO_ALERT_TO`. Aceite ao vivo so na implantacao (o token de servico do Lauda tem historico de 401; nada de gerar token no escuro).
+
+## smtp2go → caixa externa (#7)
+
+- Envio direto dos esporos pela API HTTP oficial do smtp2go (`POST https://api.smtp2go.com/v3/email/send`), sem passar pelo Lauda nem pelo obizero.
+- Destino: a caixa externa de alerta (`ESPORO_ALERT_EXTERNAL_TO`) — decisao da Lumen: sem o Lauda, a mensagem para o Lauda nunca chegaria. Chave em `ESPORO_SMTP2GO_API_KEY`, remetente em `ESPORO_ALERT_FROM`; a conta smtp2go e implantacao via env, nao decisao de desenvolvimento.
