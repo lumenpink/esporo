@@ -3,6 +3,7 @@
 //! memoria, confere URL/cabecalhos/corpo e a propagacao de falhas.
 
 use esporo::channels::home_assistant::HomeAssistantChannel;
+use esporo::channels::smtp2go::Smtp2goChannel;
 use esporo::channels::lauda::LaudaChannel;
 use esporo::channels::{Alert, AlertChannel, AlertKind, ChannelError, ChannelKind};
 use esporo::ports::{HttpPoster, TransportError};
@@ -101,3 +102,19 @@ fn lauda_monta_compose_markdown() {
         .unwrap()
         .contains("**[Esporo] gossnab caiu**"));
 }
+
+#[test]
+fn smtp2go_aponta_para_caixa_externa() {
+    let ch = Smtp2goChannel::from_config(&cfg(&[
+        ("ESPORO_SMTP2GO_API_KEY", "chave-teste"),
+        ("ESPORO_ALERT_FROM", "esporo@2lp.in"),
+        ("ESPORO_ALERT_EXTERNAL_TO", "externa@exemplo"),
+    ]))
+    .unwrap();
+    assert_eq!(ch.kind(), ChannelKind::Smtp2go);
+    let reqs = ch.build_requests(&alert()).unwrap();
+    assert_eq!(reqs[0].url, "https://api.smtp2go.com/v3/email/send");
+    let v: serde_json::Value = serde_json::from_str(&reqs[0].body).unwrap();
+    assert_eq!(v["to"][0], "externa@exemplo");
+}
+
