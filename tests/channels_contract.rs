@@ -51,7 +51,6 @@ fn alert() -> Alert {
     }
 }
 
-
 #[test]
 fn home_assistant_monta_persistente_e_push() {
     let ch = HomeAssistantChannel::from_config(&cfg(&[
