@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esporo — monitoramento triangulado da infra</title>
+<meta property="og:image" content="assets/banner.png">
+<meta name="description" content="Esporo: agente de monitoramento contínuo da infra autohospedada. Um esporo em cada obi, heartbeat cruzado, alerta confirmado por 2 de 3.">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; line-height: 1.55; color: #1c2430; background: #fdfcf9; }
+  h1 { font-size: 2.4rem; margin-bottom: 0.2rem; }
+  .sub { font-size: 1.15rem; color: #4a5568; margin-top: 0; }
+  a { color: #2f6b2f; }
+</style>
+</head>
+<body>
+<img src="assets/banner.png" alt="Esporo — monitoramento triangulado da infra" style="width:100%;height:auto;border-radius:8px">
+<h1>Esporo</h1>
+<p class="sub">monitoramento triangulado da infra autohospedada</p>
+<p>Um esporo em cada obi (obizero, obione, obitwo) sonda os serviços vigiados, troca heartbeat com os pares e só confirma incidente com concordância de 2 de 3 — distinguindo queda de serviço, queda de host e problema do observador.</p>
+<p>Os alertas saem por canais redundantes e independentes: Home Assistant, Lauda, smtp2go para caixa externa, ntfy e Telegram. O primeiro serviço vigiado é o Gossnab.</p>
+<p><a href="https://gambi.2lp.in/lumen/esporo">Repositório na Gambi</a></p>
+</body>
+</html>

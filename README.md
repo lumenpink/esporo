@@ -1,3 +1,41 @@
 # Esporo
 
-Agente de monitoramento triangulado da infra autohospedada.
+**Esporo** — nome em homenagem à paródia do Spawn nas Meninas Superpoderosas — é o agente de monitoramento contínuo da infra autohospedada do ecossistema Tulipa. Cada nó monitor é um esporo: pequeno, resistente, espalhado.
+
+## Desenho
+
+- Um esporo em cada obi (obizero, obione, obitwo): o mesmo binário Rust, só muda a identidade do nó na configuração.
+- Cada esporo sonda os serviços vigiados e troca heartbeat com os outros dois.
+- Alerta confirmado só com concordância de **2 de 3**. Divergência solitária é problema do observador, não do serviço.
+- Classificação do incidente: serviço caiu (host vivo), host caiu (tudo mudo visto de fora) ou observador com problema.
+
+## Primeiro alvo: Gossnab
+
+- Sonda `GET https://gossnab.2lp.in/healthz` a cada 60 s (contrato: 200, corpo `OK`, sem autenticação).
+- 3 falhas seguidas = caiu; 2 sucessos seguidos = voltou. Log estruturado de cada transição.
+
+## Canais de alerta
+
+Nenhum canal é confiável sozinho; alerta crítico sai por todos, com emissor único por canal escolhido pelo quórum:
+
+1. Home Assistant — canal principal em casa (mora no obizero).
+2. Lauda — e-mail em Markdown (mora no obizero).
+3. smtp2go → caixa externa — envio direto dos esporos, fecha o circuito sem o Lauda.
+4. ntfy (autohospedado no obione) — push no Android.
+5. Bot de Telegram — segundo push, por caminho independente.
+
+Credenciais reais entram só por variáveis de ambiente na implantação; nada de segredo neste repositório.
+
+## Política de alerta
+
+- Um aviso ao cair, um ao voltar, lembrete só se a queda durar horas.
+- Janela de silêncio configurável (22h–06h): o registro do incidente é imediato, a entrega espera e é empurrada ao fim da janela.
+- Anúncio por voz é camada futura (Iransé), nunca fundação.
+
+## Licença
+
+Código: GPL-3.0 — ver `LICENSE`. Mídia (banner em `site/assets/`): CC-BY-SA-4.0 — ver `LICENSE-MEDIA`.
+
+---
+
+Desenvolvido com autonomia tecnológica travesti por [lumen.pink](https://lumen.pink).
