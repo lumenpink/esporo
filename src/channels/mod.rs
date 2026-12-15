@@ -7,8 +7,8 @@
 //! nada de segredo em codigo ou em teste.
 
 pub mod home_assistant;
-pub mod ntfy;
 pub mod lauda;
+pub mod ntfy;
 pub mod smtp2go;
 
 use crate::ports::{HttpPoster, TransportError};

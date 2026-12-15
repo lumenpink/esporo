@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Canal ntfy (ticket #8): push no Android via ntfy autohospedado no obione, com tópico autenticado e prioridade por tipo de alerta.
+
+### Added
 - Canal direto smtp2go → caixa externa (ticket #7): envio de e-mail pelos esporos sem depender do Lauda, via API HTTP do smtp2go.
 
 ### Added

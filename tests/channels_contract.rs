@@ -3,8 +3,8 @@
 //! memoria, confere URL/cabecalhos/corpo e a propagacao de falhas.
 
 use esporo::channels::home_assistant::HomeAssistantChannel;
-use esporo::channels::ntfy::NtfyChannel;
 use esporo::channels::lauda::LaudaChannel;
+use esporo::channels::ntfy::NtfyChannel;
 use esporo::channels::smtp2go::Smtp2goChannel;
 use esporo::channels::{Alert, AlertChannel, AlertKind, ChannelError, ChannelKind};
 use esporo::ports::{HttpPoster, TransportError};
@@ -155,4 +155,3 @@ fn falha_de_status_e_de_transporte_propagam_sem_panico() {
         Err(ChannelError::Transport(_))
     ));
 }
-
