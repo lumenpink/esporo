@@ -32,6 +32,10 @@ Credenciais reais entram só por variáveis de ambiente na implantação; nada d
 - Janela de silêncio configurável (22h–06h): o registro do incidente é imediato, a entrega espera e é empurrada ao fim da janela.
 - Anúncio por voz é camada futura (Iransé), nunca fundação.
 
+## Contêiner
+
+O Esporo roda em contêiner OCI: `Dockerfile` multi-stage (builder Rust, runtime mínimo), processo como usuário não-root, `EXPOSE 8471` e healthcheck em `/healthz`. Um contêiner por obi, identidade por configuração — desenho em `docs/dev/conteiner.md`; a stack de implantação mora no tulipa-infra.
+
 ## Licença
 
 Código: GPL-3.0 — ver `LICENSE`. Mídia (banner em `site/assets/`): CC-BY-SA-4.0 — ver `LICENSE-MEDIA`.
