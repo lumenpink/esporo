@@ -29,3 +29,8 @@ Documento permanente do Esporo. Regras comuns a todos os canais
 
 - Envio direto dos esporos pela API HTTP oficial do smtp2go (`POST https://api.smtp2go.com/v3/email/send`), sem passar pelo Lauda nem pelo obizero.
 - Destino: a caixa externa de alerta (`ESPORO_ALERT_EXTERNAL_TO`) — decisao da Lumen: sem o Lauda, a mensagem para o Lauda nunca chegaria. Chave em `ESPORO_SMTP2GO_API_KEY`, remetente em `ESPORO_ALERT_FROM`; a conta smtp2go e implantacao via env, nao decisao de desenvolvimento.
+
+## ntfy (#8)
+
+- Push no Android via ntfy autohospedado no obione (stack do tulipa-infra#141): POST simples no topico com cabecalhos Title/Priority/Tags e Bearer token.
+- Prioridade 5 em queda e em silencio de par, 4 em lembrete, 3 em recuperacao. Base em `ESPORO_NTFY_URL`, topico em `ESPORO_NTFY_TOPIC`, token em `ESPORO_NTFY_TOKEN`; o app no Android e implantacao, nao decisao de desenvolvimento.
