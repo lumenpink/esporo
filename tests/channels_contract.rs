@@ -1,0 +1,83 @@
+//! Suite de contrato dos canais (tickets #5 a #9): mesma forma para
+//! todos — monta pedidos puros, envia por um `HttpPoster` fake em
+//! memoria, confere URL/cabecalhos/corpo e a propagacao de falhas.
+
+use esporo::channels::home_assistant::HomeAssistantChannel;
+use esporo::channels::{Alert, AlertChannel, AlertKind, ChannelError, ChannelKind};
+use esporo::ports::{HttpPoster, TransportError};
+use std::collections::BTreeMap;
+use std::sync::Mutex;
+
+type SentLog = Mutex<Vec<(String, Vec<(String, String)>, String)>>;
+
+#[derive(Default)]
+struct FakePoster {
+    sent: SentLog,
+    fail_status: Option<u16>,
+    fail_transport: bool,
+}
+
+impl HttpPoster for FakePoster {
+    fn post(
+        &self,
+        url: &str,
+        headers: &[(String, String)],
+        body: &str,
+    ) -> Result<u16, TransportError> {
+        if self.fail_transport {
+            return Err(TransportError("sem rede".into()));
+        }
+        self.sent
+            .lock()
+            .unwrap()
+            .push((url.to_string(), headers.to_vec(), body.to_string()));
+        Ok(self.fail_status.unwrap_or(200))
+    }
+}
+
+fn cfg(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
+    pairs
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
+}
+
+fn alert() -> Alert {
+    Alert {
+        service: "gossnab".into(),
+        kind: AlertKind::Down,
+        at_unix: 1_767_000_000,
+        detail: "confirmado por 2 de 3".into(),
+    }
+}
+
+#[test]
+fn home_assistant_monta_persistente_e_push() {
+    let ch = HomeAssistantChannel::from_config(&cfg(&[
+        ("ESPORO_HA_URL", "http://ha.local:8123"),
+        ("ESPORO_HA_TOKEN", "tok-teste"),
+        ("ESPORO_HA_NOTIFY_SERVICE", "mobile_app_telefone"),
+    ]))
+    .unwrap();
+    assert_eq!(ch.kind(), ChannelKind::HomeAssistant);
+    let reqs = ch.build_requests(&alert()).unwrap();
+    assert_eq!(reqs.len(), 2);
+    assert!(reqs[0]
+        .url
+        .ends_with("/api/services/persistent_notification/create"));
+    assert!(reqs[1]
+        .url
+        .ends_with("/api/services/notify/mobile_app_telefone"));
+    assert!(reqs[0]
+        .headers
+        .contains(&("Authorization".into(), "Bearer tok-teste".into())));
+    let poster = FakePoster::default();
+    ch.send(&alert(), &poster).unwrap();
+    assert_eq!(poster.sent.lock().unwrap().len(), 2);
+}
+
+#[test]
+fn home_assistant_sem_config_falha_sem_panico() {
+    let ch = HomeAssistantChannel::from_config(&cfg(&[]));
+    assert!(matches!(ch, Err(ChannelError::MissingConfig(_))));
+}

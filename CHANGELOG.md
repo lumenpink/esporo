@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Canal Home Assistant (ticket #5): notificação persistente e push opcional via API REST do HA, pedidos puros e envio pela porta HttpPoster.
+
+### Added
 - Heartbeat cruzado, quórum 2 de 3 e classificação de incidentes (ticket #4): cada esporo serve e lê heartbeats, confirma por quórum e classifica serviço/host/observador; emissor único por canal com failover.
 
 ### Added
@@ -19,3 +22,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fechamento do Dia Zero (ticket #1) com laudo de quatro seções na fase 9.
 - Fechamento do ticket #3 (sonda do Gossnab) com laudo na fase 9.
 - Fechamento do ticket #4 (quórum) com laudo na fase 9.
+- Fechamento do ticket #5 com laudo na fase 9.
