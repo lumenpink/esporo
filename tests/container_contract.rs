@@ -119,6 +119,12 @@ fn sem_latest_e_sem_segredo_na_imagem() {
 #[test]
 fn dockerignore_cobre_target_e_git() {
     let di = read_root(".dockerignore");
-    assert!(di.lines().any(|l| l.trim().starts_with("target")), ".dockerignore precisa cobrir target/");
-    assert!(di.lines().any(|l| l.trim().starts_with(".git")), ".dockerignore precisa cobrir .git");
+    assert!(
+        di.lines().any(|l| l.trim().starts_with("target")),
+        ".dockerignore precisa cobrir target/"
+    );
+    assert!(
+        di.lines().any(|l| l.trim().starts_with(".git")),
+        ".dockerignore precisa cobrir .git"
+    );
 }

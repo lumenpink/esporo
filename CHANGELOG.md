@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Conteinerização (ticket #21): `Dockerfile` multi-stage (builder Rust em release, runtime debian slim), processo como usuário não-root dedicado (uid 1000), `EXPOSE 8471` e `HEALTHCHECK` em `/healthz`; contrato estático da imagem em `tests/container_contract.rs` e desenho em `docs/dev/conteiner.md`. Sem `compose.yaml` no repo — a stack de implantação mora no tulipa-infra#140.
+
+### Added
 - Política de alerta (ticket #10): um aviso por borda confirmada, lembrete configurável em queda longa e janela de silêncio configurável (22h–06h) com registro imediato e entrega empurrada ao fim da janela; despacho integrado no loop (quórum → política → todos os canais, emissor único por canal).
 
 ### Added
