@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Licença do código: GPL-3.0 (decisão da Lumen, 2026-12-14); banner institucional em `site/assets/banner.png` sob CC-BY-SA-4.0 (`LICENSE-MEDIA`).
 - CI de conformidade em `.forgejo/workflows/ci.yml` (imagem hermética `gost-ci-rust`, auditoria `cccp check --strict`); a CI de código nasce com o primeiro `Cargo.toml` (ticket #3).
 - Fechamento do Dia Zero (ticket #1) com laudo de quatro seções na fase 9.
+- Fechamento do ticket #7 com laudo na fase 9.
 - Fechamento do ticket #6 com laudo na fase 9.
 - Fechamento do ticket #3 (sonda do Gossnab) com laudo na fase 9.
 - Fechamento do ticket #4 (quórum) com laudo na fase 9.
