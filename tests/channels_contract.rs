@@ -3,10 +3,10 @@
 //! memoria, confere URL/cabecalhos/corpo e a propagacao de falhas.
 
 use esporo::channels::home_assistant::HomeAssistantChannel;
-use esporo::channels::telegram::TelegramChannel;
 use esporo::channels::lauda::LaudaChannel;
 use esporo::channels::ntfy::NtfyChannel;
 use esporo::channels::smtp2go::Smtp2goChannel;
+use esporo::channels::telegram::TelegramChannel;
 use esporo::channels::{Alert, AlertChannel, AlertKind, ChannelError, ChannelKind};
 use esporo::ports::{HttpPoster, TransportError};
 use std::collections::BTreeMap;
@@ -173,4 +173,3 @@ fn telegram_monta_send_message() {
     let v: serde_json::Value = serde_json::from_str(&reqs[0].body).unwrap();
     assert_eq!(v["chat_id"], "12345");
 }
-

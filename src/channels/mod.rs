@@ -7,10 +7,10 @@
 //! nada de segredo em codigo ou em teste.
 
 pub mod home_assistant;
-pub mod telegram;
 pub mod lauda;
 pub mod ntfy;
 pub mod smtp2go;
+pub mod telegram;
 
 use crate::ports::{HttpPoster, TransportError};
 

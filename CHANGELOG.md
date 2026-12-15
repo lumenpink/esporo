@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Canal bot de Telegram (ticket #9): segundo push por caminho independente, via sendMessage da API do bot, com token apenas por configuração.
+
+### Added
 - Canal ntfy (ticket #8): push no Android via ntfy autohospedado no obione, com tópico autenticado e prioridade por tipo de alerta.
 
 ### Added
