@@ -18,3 +18,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI de conformidade em `.forgejo/workflows/ci.yml` (imagem hermética `gost-ci-rust`, auditoria `cccp check --strict`); a CI de código nasce com o primeiro `Cargo.toml` (ticket #3).
 - Fechamento do Dia Zero (ticket #1) com laudo de quatro seções na fase 9.
 - Fechamento do ticket #3 (sonda do Gossnab) com laudo na fase 9.
+- Fechamento do ticket #4 (quórum) com laudo na fase 9.
