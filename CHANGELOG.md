@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Heartbeat cruzado, quórum 2 de 3 e classificação de incidentes (ticket #4): cada esporo serve e lê heartbeats, confirma por quórum e classifica serviço/host/observador; emissor único por canal com failover.
+
+### Added
 - Fundação do repositório: README com o desenho do monitoramento triangulado.
 - Adequação à governança Lilya 2.3.0 (`.cccprc`, `.gost/profile.toml`, `.gost/metadata.json`, `.gost/delivery.toml`).
 - Montagem normativa gerada pelo cccp versionada: `.gost/GOST.md` e `.gost/rules.toml` (Lilya 2.3.0).
@@ -15,3 +18,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI de conformidade em `.forgejo/workflows/ci.yml` (imagem hermética `gost-ci-rust`, auditoria `cccp check --strict`); a CI de código nasce com o primeiro `Cargo.toml` (ticket #3).
 - Fechamento do Dia Zero (ticket #1) com laudo de quatro seções na fase 9.
 - Fechamento do ticket #3 (sonda do Gossnab) com laudo na fase 9.
+- Fechamento do ticket #4 (quórum) com laudo na fase 9.
