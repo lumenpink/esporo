@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Política de alerta (ticket #10): um aviso por borda confirmada, lembrete configurável em queda longa e janela de silêncio configurável (22h–06h) com registro imediato e entrega empurrada ao fim da janela; despacho integrado no loop (quórum → política → todos os canais, emissor único por canal).
+
+### Added
 - Canal bot de Telegram (ticket #9): segundo push por caminho independente, via sendMessage da API do bot, com token apenas por configuração.
 
 ### Added
