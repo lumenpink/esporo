@@ -18,9 +18,7 @@ fn env_or(key: &str, default: &str) -> String {
 fn main() {
     let node = env_or("ESPORO_NODE_ID", "local");
     let url = env_or("ESPORO_TARGET_URL", "https://gossnab.2lp.in/healthz");
-    let interval: u64 = env_or("ESPORO_INTERVAL_SECS", "60")
-        .parse()
-        .unwrap_or(60);
+    let interval: u64 = env_or("ESPORO_INTERVAL_SECS", "60").parse().unwrap_or(60);
     let timeout: u64 = env_or("ESPORO_TIMEOUT_SECS", "10").parse().unwrap_or(10);
 
     let fetcher = UreqFetcher::new(url.clone(), Duration::from_secs(timeout));
