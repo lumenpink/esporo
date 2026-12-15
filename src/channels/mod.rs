@@ -1,5 +1,10 @@
-//! Canais de alerta (tickets #5 a #9). Esqueleto da fase 4 do #5:
-//! os tipos comuns e o contrato; os canais chegam um por ticket.
+//! Canais de alerta (tickets #5 a #9).
+//!
+//! Cada canal monta seus pedidos HTTP de forma pura (`build_requests`)
+//! e envia atraves da porta `HttpPoster`. Falha de um canal nunca
+//! bloqueia os outros: quem despacha coleta os resultados por canal.
+//! Credenciais chegam por configuracao (ambiente, na implantacao);
+//! nada de segredo em codigo ou em teste.
 
 pub mod home_assistant;
 
@@ -22,6 +27,7 @@ pub enum AlertKind {
     PeerSilent,
 }
 
+/// Alerta confirmado (pelo quorum) pronto para despacho.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Alert {
     pub service: String,
@@ -32,14 +38,27 @@ pub struct Alert {
 
 impl Alert {
     pub fn title(&self) -> String {
-        String::new()
+        match self.kind {
+            AlertKind::Down => format!("[Esporo] {} caiu", self.service),
+            AlertKind::Recovered => format!("[Esporo] {} voltou", self.service),
+            AlertKind::Reminder => format!("[Esporo] {} segue caido", self.service),
+            AlertKind::PeerSilent => format!("[Esporo] esporo {} em silencio", self.service),
+        }
     }
 
+    /// Corpo em Markdown (o mesmo texto serve a todos os canais).
     pub fn body_markdown(&self) -> String {
-        String::new()
+        format!(
+            "**{}**\n\n- Servico/no: `{}`\n- Instante (unix): {}\n- Detalhe: {}",
+            self.title(),
+            self.service,
+            self.at_unix,
+            self.detail
+        )
     }
 }
 
+/// Pedido HTTP ja montado por um canal.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Request {
     pub url: String,
@@ -60,6 +79,7 @@ impl From<TransportError> for ChannelError {
     }
 }
 
+/// Contrato comum dos canais.
 pub trait AlertChannel {
     fn kind(&self) -> ChannelKind;
     fn build_requests(&self, alert: &Alert) -> Result<Vec<Request>, ChannelError>;
@@ -74,6 +94,8 @@ pub trait AlertChannel {
     }
 }
 
+/// Le um valor de configuracao de um mapa (ambiente injetado),
+/// devolvendo erro de configuracao ausente em vez de panico.
 pub fn required(
     cfg: &std::collections::BTreeMap<String, String>,
     key: &str,
