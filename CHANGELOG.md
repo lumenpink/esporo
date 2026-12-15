@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Canal direto smtp2go → caixa externa (ticket #7): envio de e-mail pelos esporos sem depender do Lauda, via API HTTP do smtp2go.
+
+### Added
 - Canal Lauda (ticket #6): e-mail de alerta em Markdown via POST /compose da API do Lauda, com credencial apenas por configuração.
 
 ### Added

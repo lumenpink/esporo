@@ -3,8 +3,8 @@
 //! memoria, confere URL/cabecalhos/corpo e a propagacao de falhas.
 
 use esporo::channels::home_assistant::HomeAssistantChannel;
-use esporo::channels::smtp2go::Smtp2goChannel;
 use esporo::channels::lauda::LaudaChannel;
+use esporo::channels::smtp2go::Smtp2goChannel;
 use esporo::channels::{Alert, AlertChannel, AlertKind, ChannelError, ChannelKind};
 use esporo::ports::{HttpPoster, TransportError};
 use std::collections::BTreeMap;
@@ -117,4 +117,3 @@ fn smtp2go_aponta_para_caixa_externa() {
     let v: serde_json::Value = serde_json::from_str(&reqs[0].body).unwrap();
     assert_eq!(v["to"][0], "externa@exemplo");
 }
-

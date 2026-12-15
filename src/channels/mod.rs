@@ -7,8 +7,8 @@
 //! nada de segredo em codigo ou em teste.
 
 pub mod home_assistant;
-pub mod smtp2go;
 pub mod lauda;
+pub mod smtp2go;
 
 use crate::ports::{HttpPoster, TransportError};
 
