@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Canal Lauda (ticket #6): e-mail de alerta em Markdown via POST /compose da API do Lauda, com credencial apenas por configuração.
+
+### Added
 - Canal Home Assistant (ticket #5): notificação persistente e push opcional via API REST do HA, pedidos puros e envio pela porta HttpPoster.
 
 ### Added

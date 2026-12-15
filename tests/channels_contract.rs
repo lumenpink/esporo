@@ -101,4 +101,3 @@ fn lauda_monta_compose_markdown() {
         .unwrap()
         .contains("**[Esporo] gossnab caiu**"));
 }
-
