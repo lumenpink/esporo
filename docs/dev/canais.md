@@ -34,3 +34,8 @@ Documento permanente do Esporo. Regras comuns a todos os canais
 
 - Push no Android via ntfy autohospedado no obione (stack do tulipa-infra#141): POST simples no topico com cabecalhos Title/Priority/Tags e Bearer token.
 - Prioridade 5 em queda e em silencio de par, 4 em lembrete, 3 em recuperacao. Base em `ESPORO_NTFY_URL`, topico em `ESPORO_NTFY_TOPIC`, token em `ESPORO_NTFY_TOKEN`; o app no Android e implantacao, nao decisao de desenvolvimento.
+
+## Bot de Telegram (#9)
+
+- Segundo push, por caminho totalmente independente do ntfy: envio direto dos esporos a API do bot (`POST https://api.telegram.org/bot<token>/sendMessage`) com `chat_id` e o texto Markdown comum.
+- O token faz parte da URL por desenho da API do Telegram; ele chega por `ESPORO_TELEGRAM_TOKEN` (ambiente/cofre na implantacao), nunca em repo. `ESPORO_TELEGRAM_CHAT_ID` define a conversa destino; criar o bot e implantacao, nao decisao de desenvolvimento.

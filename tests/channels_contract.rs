@@ -6,6 +6,7 @@ use esporo::channels::home_assistant::HomeAssistantChannel;
 use esporo::channels::lauda::LaudaChannel;
 use esporo::channels::ntfy::NtfyChannel;
 use esporo::channels::smtp2go::Smtp2goChannel;
+use esporo::channels::telegram::TelegramChannel;
 use esporo::channels::{Alert, AlertChannel, AlertKind, ChannelError, ChannelKind};
 use esporo::ports::{HttpPoster, TransportError};
 use std::collections::BTreeMap;
@@ -154,4 +155,21 @@ fn falha_de_status_e_de_transporte_propagam_sem_panico() {
         ch.send(&alert(), &psem),
         Err(ChannelError::Transport(_))
     ));
+}
+
+#[test]
+fn telegram_monta_send_message() {
+    let ch = TelegramChannel::from_config(&cfg(&[
+        ("ESPORO_TELEGRAM_TOKEN", "bot-teste"),
+        ("ESPORO_TELEGRAM_CHAT_ID", "12345"),
+    ]))
+    .unwrap();
+    assert_eq!(ch.kind(), ChannelKind::Telegram);
+    let reqs = ch.build_requests(&alert()).unwrap();
+    assert_eq!(
+        reqs[0].url,
+        "https://api.telegram.org/botbot-teste/sendMessage"
+    );
+    let v: serde_json::Value = serde_json::from_str(&reqs[0].body).unwrap();
+    assert_eq!(v["chat_id"], "12345");
 }
