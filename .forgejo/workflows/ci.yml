@@ -48,3 +48,28 @@ jobs:
 
       - name: "Auditoria de conformidade (GOST / Lilya 2.3.0)"
         run: cccp check --strict
+
+  codigo:
+    name: "Código Rust — fmt, clippy, testes"
+    runs-on: ubuntu-latest
+    container:
+      # Mesma imagem hermética da conformidade: nada se instala aqui.
+      image: gambi.2lp.in/lumen/gost-ci-rust:latest
+    env:
+      no_proxy: "localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in"
+      NO_PROXY: "localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in"
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: "fmt + clippy + testes (quando houver código Rust)"
+        run: |
+          if [ -f Cargo.toml ]; then
+            cargo fmt --check
+            cargo clippy --all-targets -- -D warnings
+            cargo test
+          else
+            echo "Sem Cargo.toml por enquanto: job de código em espera."
+          fi
