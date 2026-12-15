@@ -8,6 +8,7 @@
 
 pub mod home_assistant;
 pub mod lauda;
+pub mod ntfy;
 pub mod smtp2go;
 
 use crate::ports::{HttpPoster, TransportError};

@@ -4,6 +4,7 @@
 
 use esporo::channels::home_assistant::HomeAssistantChannel;
 use esporo::channels::lauda::LaudaChannel;
+use esporo::channels::ntfy::NtfyChannel;
 use esporo::channels::smtp2go::Smtp2goChannel;
 use esporo::channels::{Alert, AlertChannel, AlertKind, ChannelError, ChannelKind};
 use esporo::ports::{HttpPoster, TransportError};
@@ -116,4 +117,41 @@ fn smtp2go_aponta_para_caixa_externa() {
     assert_eq!(reqs[0].url, "https://api.smtp2go.com/v3/email/send");
     let v: serde_json::Value = serde_json::from_str(&reqs[0].body).unwrap();
     assert_eq!(v["to"][0], "externa@exemplo");
+}
+
+#[test]
+fn ntfy_usa_topico_autenticado_e_prioridade_alta_na_queda() {
+    let ch = NtfyChannel::from_config(&cfg(&[
+        ("ESPORO_NTFY_URL", "https://ntfy.exemplo"),
+        ("ESPORO_NTFY_TOPIC", "alertas-esporo"),
+        ("ESPORO_NTFY_TOKEN", "tk_teste"),
+    ]))
+    .unwrap();
+    assert_eq!(ch.kind(), ChannelKind::Ntfy);
+    let reqs = ch.build_requests(&alert()).unwrap();
+    assert_eq!(reqs[0].url, "https://ntfy.exemplo/alertas-esporo");
+    assert!(reqs[0].headers.contains(&("Priority".into(), "5".into())));
+}
+
+#[test]
+fn falha_de_status_e_de_transporte_propagam_sem_panico() {
+    let ch = NtfyChannel::from_config(&cfg(&[
+        ("ESPORO_NTFY_URL", "https://ntfy.exemplo"),
+        ("ESPORO_NTFY_TOPIC", "t"),
+        ("ESPORO_NTFY_TOKEN", "tk"),
+    ]))
+    .unwrap();
+    let p500 = FakePoster {
+        fail_status: Some(500),
+        ..Default::default()
+    };
+    assert_eq!(ch.send(&alert(), &p500), Err(ChannelError::Status(500)));
+    let psem = FakePoster {
+        fail_transport: true,
+        ..Default::default()
+    };
+    assert!(matches!(
+        ch.send(&alert(), &psem),
+        Err(ChannelError::Transport(_))
+    ));
 }
