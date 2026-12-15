@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Heartbeat cruzado, quórum 2 de 3 e classificação de incidentes (ticket #4): cada esporo serve e lê heartbeats, confirma por quórum e classifica serviço/host/observador; emissor único por canal com failover.
+
+### Added
 - Fundação do repositório: README com o desenho do monitoramento triangulado.
 - Adequação à governança Lilya 2.3.0 (`.cccprc`, `.gost/profile.toml`, `.gost/metadata.json`, `.gost/delivery.toml`).
 - Montagem normativa gerada pelo cccp versionada: `.gost/GOST.md` e `.gost/rules.toml` (Lilya 2.3.0).
