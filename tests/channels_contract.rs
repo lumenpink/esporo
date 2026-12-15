@@ -3,6 +3,7 @@
 //! memoria, confere URL/cabecalhos/corpo e a propagacao de falhas.
 
 use esporo::channels::home_assistant::HomeAssistantChannel;
+use esporo::channels::lauda::LaudaChannel;
 use esporo::channels::{Alert, AlertChannel, AlertKind, ChannelError, ChannelKind};
 use esporo::ports::{HttpPoster, TransportError};
 use std::collections::BTreeMap;
@@ -80,4 +81,23 @@ fn home_assistant_monta_persistente_e_push() {
 fn home_assistant_sem_config_falha_sem_panico() {
     let ch = HomeAssistantChannel::from_config(&cfg(&[]));
     assert!(matches!(ch, Err(ChannelError::MissingConfig(_))));
+}
+
+#[test]
+fn lauda_monta_compose_markdown() {
+    let ch = LaudaChannel::from_config(&cfg(&[
+        ("ESPORO_LAUDA_TOKEN", "tok"),
+        ("ESPORO_ALERT_FROM", "esporo@2lp.in"),
+        ("ESPORO_ALERT_TO", "lumen@exemplo"),
+    ]))
+    .unwrap();
+    assert_eq!(ch.kind(), ChannelKind::Lauda);
+    let reqs = ch.build_requests(&alert()).unwrap();
+    assert_eq!(reqs[0].url, "https://lauda.lohn.in/compose");
+    let v: serde_json::Value = serde_json::from_str(&reqs[0].body).unwrap();
+    assert_eq!(v["subject"], "[Esporo] gossnab caiu");
+    assert!(v["body"]
+        .as_str()
+        .unwrap()
+        .contains("**[Esporo] gossnab caiu**"));
 }

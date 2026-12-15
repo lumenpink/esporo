@@ -19,3 +19,8 @@ Documento permanente do Esporo. Regras comuns a todos os canais
   configurado, `POST /api/services/notify/<servico>` (push).
 - Autenticação: Bearer token de longa duração (`ESPORO_HA_TOKEN`),
   base em `ESPORO_HA_URL`. Aceite ao vivo só na implantação.
+
+## Lauda (#6)
+
+- E-mail em Markdown via `POST /compose` da API do Lauda (`{from, to, subject, body}`), sempre em Markdown, nunca HTML pronto; o Papeli renderiza o papel timbrado no servidor.
+- Base `ESPORO_LAUDA_URL` (padrao `https://lauda.lohn.in`, HTTPS padrao, nunca portas internas), Bearer em `ESPORO_LAUDA_TOKEN`, remetente/destinatario em `ESPORO_ALERT_FROM`/`ESPORO_ALERT_TO`. Aceite ao vivo so na implantacao (o token de servico do Lauda tem historico de 401; nada de gerar token no escuro).
