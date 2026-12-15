@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Política de alerta (ticket #10): um aviso por borda confirmada, lembrete configurável em queda longa e janela de silêncio configurável (22h–06h) com registro imediato e entrega empurrada ao fim da janela; despacho integrado no loop (quórum → política → todos os canais, emissor único por canal).
+
+### Added
 - Canal bot de Telegram (ticket #9): segundo push por caminho independente, via sendMessage da API do bot, com token apenas por configuração.
 
 ### Added
@@ -32,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Licença do código: GPL-3.0 (decisão da Lumen, 2026-12-14); banner institucional em `site/assets/banner.png` sob CC-BY-SA-4.0 (`LICENSE-MEDIA`).
 - CI de conformidade em `.forgejo/workflows/ci.yml` (imagem hermética `gost-ci-rust`, auditoria `cccp check --strict`); a CI de código nasce com o primeiro `Cargo.toml` (ticket #3).
 - Fechamento do Dia Zero (ticket #1) com laudo de quatro seções na fase 9.
+- Fechamento do ticket #10 (política de alerta) com laudo na fase 9.
 - Fechamento do ticket #9 com laudo na fase 9.
 - Fechamento do ticket #8 com laudo na fase 9.
 - Fechamento do ticket #7 com laudo na fase 9.
