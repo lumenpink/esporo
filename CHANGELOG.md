@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Conteinerização (ticket #21): `Dockerfile` multi-stage (builder Rust em release, runtime debian slim), processo como usuário não-root dedicado (uid 1000), `EXPOSE 8471` e `HEALTHCHECK` em `/healthz`; contrato estático da imagem em `tests/container_contract.rs` e desenho em `docs/dev/conteiner.md`. Sem `compose.yaml` no repo — a stack de implantação mora no tulipa-infra#140.
+
+### Added
 - Política de alerta (ticket #10): um aviso por borda confirmada, lembrete configurável em queda longa e janela de silêncio configurável (22h–06h) com registro imediato e entrega empurrada ao fim da janela; despacho integrado no loop (quórum → política → todos os canais, emissor único por canal).
 
 ### Added
@@ -35,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Licença do código: GPL-3.0 (decisão da Lumen, 2026-12-14); banner institucional em `site/assets/banner.png` sob CC-BY-SA-4.0 (`LICENSE-MEDIA`).
 - CI de conformidade em `.forgejo/workflows/ci.yml` (imagem hermética `gost-ci-rust`, auditoria `cccp check --strict`); a CI de código nasce com o primeiro `Cargo.toml` (ticket #3).
 - Fechamento do Dia Zero (ticket #1) com laudo de quatro seções na fase 9.
+- Fechamento do ticket #21 (conteinerização) com laudo na fase 9.
 - Fechamento do ticket #10 (política de alerta) com laudo na fase 9.
 - Fechamento do ticket #9 com laudo na fase 9.
 - Fechamento do ticket #8 com laudo na fase 9.
