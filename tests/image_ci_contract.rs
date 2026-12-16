@@ -50,10 +50,7 @@ fn publica_com_github_token_sem_segredo_pessoal() {
         wf.contains("secrets.GITHUB_TOKEN"),
         "login usa o GITHUB_TOKEN do proprio Actions"
     );
-    assert!(
-        wf.contains("ghcr.io"),
-        "destino da imagem e o GHCR"
-    );
+    assert!(wf.contains("ghcr.io"), "destino da imagem e o GHCR");
 }
 
 #[test]
@@ -63,10 +60,7 @@ fn gatilhos_pr_constroi_sem_publicar_e_push_publica() {
         wf.contains("pull_request:"),
         "PR dispara o build como check"
     );
-    assert!(
-        wf.contains("push:"),
-        "push na main dispara build e publish"
-    );
+    assert!(wf.contains("push:"), "push na main dispara build e publish");
     assert!(
         wf.contains("docker/build-push-action"),
         "build via docker/build-push-action"
@@ -76,7 +70,8 @@ fn gatilhos_pr_constroi_sem_publicar_e_push_publica() {
         "buildx configurado via docker/setup-buildx-action"
     );
     assert!(
-        wf.contains("github.event_name == 'push'") || wf.contains("github.event_name != 'pull_request'"),
+        wf.contains("github.event_name == 'push'")
+            || wf.contains("github.event_name != 'pull_request'"),
         "o push da imagem e condicional ao evento (PR nao publica)"
     );
 }
