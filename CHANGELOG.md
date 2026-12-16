@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Espelho de checks no GitHub (ticket #22): removida a chave `NO_PROXY` do `env:` do job de conformidade no `.github/workflows/ci.yml` — o compilador de workflows do GitHub trata chaves de `env` sem distinguir maiúsculas de minúsculas e rejeitava o arquivo inteiro com o par `no_proxy`/`NO_PROXY` presente (runs falhando em 0s, sem jobs). O espelho fica só com `no_proxy` em minúsculas; o workflow canônico da Forgejo mantém o par. Contrato e teste estático atualizados.
+
 ### Added
 - CI externa no GitHub, onda 1 (ticket #22): espelho público `lumenpink/esporo` alimentado por push mirror da Gambi e workflow `.github/workflows/ci.yml` só de checks (jobs de conformidade e de código espelhados do canônico, imagem `ghcr.io/lumenpink/gost-ci-rust:latest`, guarda de `github.server_url` e passo de `safe.directory`); publish/deploy continuam exclusivos da Gambi. Contrato permanente em `docs/dev/ci-e-espelho-github.md` e contrato estático em `tests/github_ci_contract.rs`.
 
@@ -51,3 +54,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fechamento do ticket #4 (quórum) com laudo na fase 9.
 - Fechamento do ticket #5 com laudo na fase 9.
 - Fechamento do ticket #22 (CI externa no GitHub, onda 1) com laudo na fase 9.
+- Correção do ticket #22 (par `no_proxy`/`NO_PROXY` no `env` do espelho) com laudo na fase 9.

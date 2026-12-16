@@ -92,6 +92,24 @@ fn safe_directory_logo_apos_o_checkout_nos_dois_jobs() {
 }
 
 #[test]
+fn env_sem_chave_duplicada_sem_distinguir_caixa() {
+    // Armadilha achada na prova do #22: o compilador de workflows do
+    // GitHub trata chaves de `env` sem distinguir maiusculas de
+    // minusculas e rejeita o arquivo inteiro se um par como
+    // no_proxy/NO_PROXY aparecer junto no mesmo mapa. O canonico da
+    // Forgejo aceita o par; o espelho fica so com a forma minuscula.
+    let gh = github_ci();
+    assert!(
+        gh.contains("no_proxy:"),
+        "espelho mantem o no_proxy em minusculas"
+    );
+    assert!(
+        !gh.contains("NO_PROXY:"),
+        "espelho nao pode trazer a chave NO_PROXY junto: o GitHub rejeita o par"
+    );
+}
+
+#[test]
 fn espelho_sem_publish_e_sem_segredo() {
     let gh = github_ci().to_lowercase();
     assert!(
