@@ -58,3 +58,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fechamento do ticket #5 com laudo na fase 9.
 - Fechamento do ticket #22 (CI externa no GitHub, onda 1) com laudo na fase 9.
 - Correção do ticket #22 (par `no_proxy`/`NO_PROXY` no `env` do espelho) com laudo na fase 9.
+- Fechamento do ticket #26 (pipeline da imagem no GHCR) com laudo na fase 9.
