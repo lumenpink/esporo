@@ -1,0 +1,71 @@
+# Pipeline da imagem do Esporo no GHCR (ticket #26).
+# Contrato: docs/dev/conteiner.md
+# Desenho espelhado do workflow build-images.yml da familia
+# gost-ci: arquivo dedicado, so no GitHub, publicacao com o
+# GITHUB_TOKEN do proprio Actions (packages: write), nenhuma
+# credencial pessoal. O canonico .forgejo/workflows/ci.yml nao
+# tem job de imagem e segue intocado; o espelho de checks
+# (.github/workflows/ci.yml) continua so checks.
+# A guarda `github.server_url` impede a Forgejo (que le .github
+# como fallback) de executar este job: ele so roda no GitHub.
+name: Imagem (GHCR)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  imagem:
+    name: "Imagem do Esporo — build e publish no GHCR"
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Tag imutavel e rastreavel: versao do arquivo VERSION
+      # (calculada pelo cccp) + sha curto do commit. A tag
+      # flutuante proibida pela GOST nao aparece em lugar
+      # nenhum deste arquivo.
+      - name: "Calcular a tag da imagem"
+        id: tag
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          short="$(echo "$GITHUB_SHA" | cut -c1-7)"
+          echo "image=ghcr.io/lumenpink/esporo:${version}-${short}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Login so quando vai publicar: em PR o job e check puro
+      # (build sem push) e nao toca o registro.
+      - name: Login no GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # PR: push=false (check do Dockerfile). Push na main e
+      # workflow_dispatch: publica a tag calculada.
+      - name: Build (e push em evento de publicacao)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+          tags: ${{ steps.tag.outputs.image }}
+          cache-from: type=gha,scope=esporo
+          cache-to: type=gha,mode=max,scope=esporo
