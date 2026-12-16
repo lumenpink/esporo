@@ -104,8 +104,8 @@ fn env_sem_chave_duplicada_sem_distinguir_caixa() {
         "espelho mantem o no_proxy em minusculas"
     );
     assert!(
-        !gh.contains("NO_PROXY"),
-        "espelho nao pode trazer NO_PROXY junto: o GitHub rejeita o par"
+        !gh.contains("NO_PROXY:"),
+        "espelho nao pode trazer a chave NO_PROXY junto: o GitHub rejeita o par"
     );
 }
 

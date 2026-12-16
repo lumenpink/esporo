@@ -27,9 +27,13 @@ jobs:
       # do GHCR: nenhum passo de instalacao de dependencias e permitido
       # neste workflow.
       image: ghcr.io/lumenpink/gost-ci-rust:latest
+    # Diferenca admitida do espelho (ticket #22): o canonico traz o par
+    # no_proxy/NO_PROXY no env, mas o compilador de workflows do GitHub
+    # trata chaves de env sem distinguir caixa e rejeita o arquivo
+    # inteiro com as duas juntas. Aqui fica so a forma minuscula, que e
+    # a que as ferramentas da imagem leem.
     env:
       no_proxy: "localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in"
-      NO_PROXY: "localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in"
     steps:
       - name: "Checkout"
         uses: actions/checkout@v4
