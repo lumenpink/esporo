@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Pipeline da imagem no GHCR (ticket #26): workflow dedicado `.github/workflows/image.yml`, só no GitHub (guarda de `github.server_url`), que constrói a imagem do `Dockerfile` como check em PR e publica em `ghcr.io/lumenpink/esporo:<VERSÃO>-<sha-curto>` em push na main, com login pelo `GITHUB_TOKEN` (`packages: write`) — mesmo desenho do `build-images.yml` da família gost-ci. Sem tag flutuante proibida pela GOST. Contrato permanente em `docs/dev/conteiner.md` e contrato estático em `tests/image_ci_contract.rs`; o canônico da Forgejo segue sem job de imagem.
+
 ### Fixed
 - Espelho de checks no GitHub (ticket #22): removida a chave `NO_PROXY` do `env:` do job de conformidade no `.github/workflows/ci.yml` — o compilador de workflows do GitHub trata chaves de `env` sem distinguir maiúsculas de minúsculas e rejeitava o arquivo inteiro com o par `no_proxy`/`NO_PROXY` presente (runs falhando em 0s, sem jobs). O espelho fica só com `no_proxy` em minúsculas; o workflow canônico da Forgejo mantém o par. Contrato e teste estático atualizados.
 
@@ -55,3 +58,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fechamento do ticket #5 com laudo na fase 9.
 - Fechamento do ticket #22 (CI externa no GitHub, onda 1) com laudo na fase 9.
 - Correção do ticket #22 (par `no_proxy`/`NO_PROXY` no `env` do espelho) com laudo na fase 9.
+- Fechamento do ticket #26 (pipeline da imagem no GHCR) com laudo na fase 9.
