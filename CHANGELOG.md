@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- CI externa no GitHub, onda 1 (ticket #22): espelho público `lumenpink/esporo` alimentado por push mirror da Gambi e workflow `.github/workflows/ci.yml` só de checks (jobs de conformidade e de código espelhados do canônico, imagem `ghcr.io/lumenpink/gost-ci-rust:latest`, guarda de `github.server_url` e passo de `safe.directory`); publish/deploy continuam exclusivos da Gambi. Contrato permanente em `docs/dev/ci-e-espelho-github.md` e contrato estático em `tests/github_ci_contract.rs`.
+
+### Added
 - Conteinerização (ticket #21): `Dockerfile` multi-stage (builder Rust em release, runtime debian slim), processo como usuário não-root dedicado (uid 1000), `EXPOSE 8471` e `HEALTHCHECK` em `/healthz`; contrato estático da imagem em `tests/container_contract.rs` e desenho em `docs/dev/conteiner.md`. Sem `compose.yaml` no repo — a stack de implantação mora no tulipa-infra#140.
 
 ### Added
@@ -47,3 +50,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fechamento do ticket #3 (sonda do Gossnab) com laudo na fase 9.
 - Fechamento do ticket #4 (quórum) com laudo na fase 9.
 - Fechamento do ticket #5 com laudo na fase 9.
+- Fechamento do ticket #22 (CI externa no GitHub, onda 1) com laudo na fase 9.

@@ -1,0 +1,95 @@
+# Espelho de checks pro GitHub Actions.
+# Contrato: docs/dev/ci-e-espelho-github.md
+# Canonico (Gambi): .forgejo/workflows/ci.yml — este arquivo espelha os
+# dois jobs de la (conformidade e codigo). Nenhum segredo aqui e nenhum
+# passo de publicacao ou entrega: isso continua exclusivo de casa.
+name: CI (checks)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  conformidade:
+    name: "Conformidade GOST — cccp check --strict"
+    # Guarda: se a Forgejo ler este arquivo pelo fallback, o job e pulado.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    container:
+      # Mesma imagem hermetica da fabrica (cccp + lunokhod dentro), vinda
+      # do GHCR: nenhum passo de instalacao de dependencias e permitido
+      # neste workflow.
+      image: ghcr.io/lumenpink/gost-ci-rust:latest
+    env:
+      no_proxy: "localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in"
+      NO_PROXY: "localhost,127.0.0.1,gambi.2lp.in,crates.2lp.in"
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Passo so do espelho (contrato, ticket #22): em job de conteiner o
+      # safe.directory que o checkout registra vale so pra HOME temporaria
+      # dele; sem registrar de novo, o git do conteiner recusa o workspace
+      # por dubious ownership e o cccp nao encontra o repositorio.
+      - name: "Registrar workspace como safe.directory"
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # Mesmo passo do workflow canonico: instalar os hooks do Maestro
+      # logo depois do clone para a KOLLONTAI-018 nao falhar no ambiente
+      # da CI — no runner nao ha quem os instale a mao.
+      - name: "Instalar hooks do Maestro (KOLLONTAI-018)"
+        run: cccp hook --install
+
+      # KOLLONTAI-005 cobra a checagem de formatacao no workflow desde o
+      # primeiro dia. Enquanto nao ha Cargo.toml, o passo se abstém; ele
+      # ativa sozinho quando o primeiro codigo Rust nascer (ticket #3).
+      - name: "Format Check (quando houver código Rust)"
+        run: |
+          if [ -f Cargo.toml ]; then
+            cargo fmt --check
+          else
+            echo "Sem Cargo.toml por enquanto: checagem de formatação em espera (ticket #3)."
+          fi
+
+      - name: "Auditoria de conformidade (GOST / Lilya 2.3.0)"
+        run: cccp check --strict
+
+  codigo:
+    name: "Código Rust — fmt, clippy, testes"
+    # Guarda: se a Forgejo ler este arquivo pelo fallback, o job e pulado.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    container:
+      # Mesma imagem hermetica da conformidade, vinda do GHCR: nada se
+      # instala aqui.
+      image: ghcr.io/lumenpink/gost-ci-rust:latest
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Passo so do espelho (contrato, ticket #22): idem ao job de
+      # conformidade — sem o safe.directory, o git do conteiner recusa o
+      # workspace por dubious ownership.
+      - name: "Registrar workspace como safe.directory"
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: "fmt + clippy + testes (quando houver código Rust)"
+        run: |
+          if [ -f Cargo.toml ]; then
+            cargo fmt --check
+            cargo clippy --all-targets -- -D warnings
+            cargo test
+          else
+            echo "Sem Cargo.toml por enquanto: job de código em espera."
+          fi
