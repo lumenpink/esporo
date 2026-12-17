@@ -89,16 +89,16 @@ fn parse_da_lista_da_implantacao() {
 #[test]
 fn config_invalida_e_hard_fail_ruidoso() {
     let casos: Vec<&str> = vec![
-        "",                                                    // spec vazia
-        "gossnab|https://x|200|=OK",                           // campo faltando
-        "gossnab|https://x|200|=OK|obizero|extra",             // campo sobrando
-        "gossnab|https://x|abc|=OK|obizero",                   // status nao numerico
-        "gossnab|https://x|99|=OK|obizero",                    // status abaixo da faixa
-        "gossnab|https://x|600|=OK|obizero",                   // status acima da faixa
-        "|https://x|200|=OK|obizero",                          // nome vazio
-        "gossnab||200|=OK|obizero",                            // url vazia
-        "gossnab|https://x|200|=OK|",                          // hospedeiro vazio
-        "gossnab|https://x|200|=OK|obizero;",                  // segmento vazio no fim
+        "",                                                                   // spec vazia
+        "gossnab|https://x|200|=OK",                                          // campo faltando
+        "gossnab|https://x|200|=OK|obizero|extra",                            // campo sobrando
+        "gossnab|https://x|abc|=OK|obizero",                                  // status nao numerico
+        "gossnab|https://x|99|=OK|obizero", // status abaixo da faixa
+        "gossnab|https://x|600|=OK|obizero", // status acima da faixa
+        "|https://x|200|=OK|obizero",       // nome vazio
+        "gossnab||200|=OK|obizero",         // url vazia
+        "gossnab|https://x|200|=OK|",       // hospedeiro vazio
+        "gossnab|https://x|200|=OK|obizero;", // segmento vazio no fim
         "gossnab|https://x|200|=OK|obizero;gossnab|https://y|200|=OK|obione", // nome duplicado
     ];
     for spec in casos {
@@ -234,7 +234,9 @@ fn quorum_de_um_alvo_nao_vaza_pro_outro() {
         &nodes,
         true,
     );
-    let ev_g = tracker_gossnab.observe(down).expect("gossnab emite a queda");
+    let ev_g = tracker_gossnab
+        .observe(down)
+        .expect("gossnab emite a queda");
     assert_eq!(ev_g.verdict, Verdict::ConfirmedDown);
     assert_eq!(ev_g.kind, Some(IncidentKind::ServiceDown));
     // O tracker do ntfy nao viu borda nenhuma: segue de pe, sem evento.
@@ -249,10 +251,7 @@ fn maquina_de_estados_e_por_alvo() {
         gossnab.observe(false, i);
         ntfy.observe(true, i);
     }
-    assert_eq!(
-        gossnab.state(),
-        esporo::probe::ServiceHealth::Down
-    );
+    assert_eq!(gossnab.state(), esporo::probe::ServiceHealth::Down);
     assert_eq!(ntfy.state(), esporo::probe::ServiceHealth::Up);
 }
 

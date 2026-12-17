@@ -22,6 +22,15 @@ pub fn poll_once(fetcher: &dyn HealthFetcher) -> bool {
     }
 }
 
+/// Executa uma sondagem julgada pelo contrato do alvo (v1.1,
+/// ticket #28). Falha de transporte conta como falha.
+pub fn poll_target(fetcher: &dyn HealthFetcher, target: &crate::targets::Target) -> bool {
+    match fetcher.fetch() {
+        Ok(resp) => target.accepts(&resp),
+        Err(TransportError(_)) => false,
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ServiceHealth {
     Up,

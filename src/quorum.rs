@@ -111,6 +111,49 @@ pub fn heartbeat_fresh(last_seen_unix: i64, now_unix: i64) -> bool {
     now_unix - last_seen_unix <= HEARTBEAT_TTL_SECS
 }
 
+/// Classifica um alvo pelo no hospedeiro dele (v1.1, ticket #28).
+/// Hospedeiro fora do conjunto de nos e externo (ex.: Banca na
+/// Cloudflare): nao ha host nosso pra culpar, entao queda
+/// confirmada dele e sempre `ServiceDown` (incidente de terceiro),
+/// nunca `HostDown`.
+pub fn classify_target(
+    obs: &Observations,
+    host_node: &str,
+    nodes: &[NodeId],
+    host_heartbeat_alive: bool,
+) -> Classification {
+    let internal = nodes.iter().any(|n| n == host_node);
+    // Interno: vale o heartbeat lido. Externo: tratado como vivo
+    // por construcao — nao ha host nosso pra estar mudo.
+    let host_alive = !internal || host_heartbeat_alive;
+    classify(obs, host_alive)
+}
+
+/// Interpreta o corpo de um `/heartbeat` de par e devolve o mapa
+/// de estado por alvo (v1.1). Formato antigo (sem `targets`): o
+/// campo `up` e lido como o estado do alvo `gossnab`, pra janela
+/// de transicao em que os nos ainda nao subiram juntos. Corpo
+/// ilegivel ou heartbeat velho = sem leitura (`None`); alvo
+/// ausente do mapa = sem leitura pra aquele alvo.
+pub fn parse_peer_targets(body: &str, now_unix: i64) -> Option<BTreeMap<String, bool>> {
+    let v: serde_json::Value = serde_json::from_str(body).ok()?;
+    let ts = v.get("ts")?.as_i64()?;
+    if !heartbeat_fresh(ts, now_unix) {
+        return None;
+    }
+    if let Some(map) = v.get("targets").and_then(|t| t.as_object()) {
+        let mut out = BTreeMap::new();
+        for (name, val) in map {
+            if let Some(b) = val.as_bool() {
+                out.insert(name.clone(), b);
+            }
+        }
+        return Some(out);
+    }
+    let up = v.get("up")?.as_bool()?;
+    Some(BTreeMap::from([("gossnab".to_string(), up)]))
+}
+
 /// Escolhe o emissor unico de um canal: o primeiro no vivo na ordem
 /// canonica. `failed` marca quem ja tentou e falhou (failover).
 pub fn choose_emitter(alive_sorted: &[NodeId], failed: &[NodeId]) -> Option<NodeId> {
