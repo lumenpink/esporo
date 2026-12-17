@@ -9,10 +9,11 @@
 - Alerta confirmado só com concordância de **2 de 3**. Divergência solitária é problema do observador, não do serviço.
 - Classificação do incidente: serviço caiu (host vivo), host caiu (tudo mudo visto de fora) ou observador com problema.
 
-## Primeiro alvo: Gossnab
+## Alvos vigiados
 
-- Sonda `GET https://gossnab.2lp.in/healthz` a cada 60 s (contrato: 200, corpo `OK`, sem autenticação).
-- 3 falhas seguidas = caiu; 2 sucessos seguidos = voltou. Log estruturado de cada transição.
+- Primeiro alvo: **Gossnab** — sonda `GET https://gossnab.2lp.in/healthz` a cada 60 s (contrato: 200, corpo `OK`, sem autenticação).
+- Desde a v1.1, a lista de alvos é configuração (`ESPORO_TARGETS`) e cada alvo tem **contrato próprio** (status esperado + trecho de corpo): Gossnab, Lauda, Gambi, Home Assistant, Trama, ntfy e Banca, cada um com máquina de estados e quórum próprios.
+- 3 falhas seguidas = caiu; 2 sucessos seguidos = voltou. Log estruturado de cada transição. Desenho completo em `docs/dev/contrato-sonda.md`.
 
 ## Canais de alerta
 

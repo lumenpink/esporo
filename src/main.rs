@@ -2,12 +2,17 @@
 //!
 //! Configuracao por ambiente (segredos so aqui, nunca em repo):
 //! - `ESPORO_NODE_ID`     identidade do no (ex.: obizero)
-//! - `ESPORO_TARGET_URL`  URL sondada (padrao: healthz do Gossnab)
+//! - `ESPORO_TARGETS`     lista de alvos com contrato por alvo
+//!   (v1.1, ticket #28): `nome|url|status|trecho|no_hospedeiro`
+//!   separados por `;` — ver `docs/dev/contrato-sonda.md`
+//! - `ESPORO_TARGET_URL`  legado de alvo unico (padrao: healthz
+//!   do Gossnab); junto de `ESPORO_TARGETS` e hard fail
+//! - `ESPORO_TARGET_HOST_NODE` no que hospeda o alvo do legado
+//!   (padrao: obizero)
 //! - `ESPORO_INTERVAL_SECS` intervalo entre sondas (padrao: 60)
 //! - `ESPORO_TIMEOUT_SECS`  timeout por sonda (padrao: 10)
 //! - `ESPORO_HEARTBEAT_ADDR` servidor de heartbeat (padrao: 0.0.0.0:8471)
 //! - `ESPORO_PEERS`       pares `no=url,no=url`
-//! - `ESPORO_TARGET_HOST_NODE` no que hospeda o alvo (padrao: obizero)
 //! - Politica (#10): `ESPORO_SILENCE_START`/`ESPORO_SILENCE_END`
 //!   (padrao 22:00/06:00), `ESPORO_UTC_OFFSET_MIN` (padrao -180),
 //!   `ESPORO_REMINDER_SECS` (padrao 14400)
@@ -23,11 +28,12 @@ use esporo::channels::telegram::TelegramChannel;
 use esporo::channels::{dispatch, Alert, AlertChannel, AlertKind};
 use esporo::policy::{Decision, Policy, SilenceWindow};
 use esporo::ports::{Clock, SystemClock};
-use esporo::probe::{poll_once, ServiceHealth, StateMachine};
+use esporo::probe::{poll_target, ServiceHealth, StateMachine};
 use esporo::quorum::{
-    choose_emitter, classify, heartbeat_fresh, Observations, Verdict, VerdictTracker,
+    choose_emitter, classify_target, parse_peer_targets, Observations, Verdict, VerdictTracker,
 };
-use std::collections::BTreeMap;
+use esporo::targets::resolve_targets;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
@@ -50,7 +56,11 @@ fn log_json(v: serde_json::Value) {
 #[derive(Clone)]
 struct Shared {
     node: String,
+    /// Estado agregado do alvo primario (primeiro da lista):
+    /// mantido pra leitores do formato antigo de heartbeat.
     up: bool,
+    /// Estado por alvo (v1.1).
+    targets: BTreeMap<String, bool>,
 }
 
 fn serve_heartbeat(addr: &str, shared: Arc<Mutex<Shared>>, clock: SystemClock) {
@@ -74,6 +84,7 @@ fn serve_heartbeat(addr: &str, shared: Arc<Mutex<Shared>>, clock: SystemClock) {
                     "node": st.node,
                     "ts": clock.now_unix(),
                     "up": st.up,
+                    "targets": st.targets,
                 })
                 .to_string(),
             )
@@ -99,15 +110,12 @@ fn parse_peers(spec: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-fn read_peer(url: &str, now: i64) -> Option<bool> {
+/// Le o heartbeat de um par e devolve o mapa de estado por alvo
+/// dele; `None` = sem leitura (inalcancavel, velho ou ilegivel).
+fn read_peer(url: &str, now: i64) -> Option<BTreeMap<String, bool>> {
     let fetcher = UreqFetcher::new(format!("{url}/heartbeat"), Duration::from_secs(5));
     let resp = esporo::ports::HealthFetcher::fetch(&fetcher).ok()?;
-    let v: serde_json::Value = serde_json::from_str(&resp.body).ok()?;
-    let ts = v.get("ts")?.as_i64()?;
-    if !heartbeat_fresh(ts, now) {
-        return None;
-    }
-    v.get("up")?.as_bool()
+    parse_peer_targets(&resp.body, now)
 }
 
 /// Monta os canais a partir da configuracao; canal incompleto
@@ -154,14 +162,29 @@ fn dispatch_and_log(
 
 fn main() {
     let node = env_or("ESPORO_NODE_ID", "local");
-    let url = env_or("ESPORO_TARGET_URL", "https://gossnab.2lp.in/healthz");
     let interval: u64 = env_or("ESPORO_INTERVAL_SECS", "60").parse().unwrap_or(60);
     let timeout: u64 = env_or("ESPORO_TIMEOUT_SECS", "10").parse().unwrap_or(10);
     let hb_addr = env_or("ESPORO_HEARTBEAT_ADDR", "0.0.0.0:8471");
     let peers = parse_peers(&env_or("ESPORO_PEERS", ""));
-    let target_host_node = env_or("ESPORO_TARGET_HOST_NODE", "obizero");
 
     let cfg = env_map();
+
+    // Alvos com contrato por alvo (v1.1). Configuracao invalida
+    // aborta a subida com erro ruidoso: fail-fast, sem fallback.
+    let targets = match resolve_targets(&cfg) {
+        Ok(t) => t,
+        Err(e) => {
+            eprintln!(
+                "{}",
+                serde_json::json!({
+                    "event": "fatal",
+                    "error": e.to_string(),
+                })
+            );
+            std::process::exit(1);
+        }
+    };
+
     let channels = build_channels(&cfg);
     let poster = UreqPoster::new(Duration::from_secs(10));
     let silence = SilenceWindow::parse(
@@ -172,35 +195,58 @@ fn main() {
         start_min: 22 * 60,
         end_min: 6 * 60,
     });
-    let mut policy = Policy::new(
-        silence,
-        env_or("ESPORO_UTC_OFFSET_MIN", "-180")
-            .parse()
-            .unwrap_or(-180),
-        env_or("ESPORO_REMINDER_SECS", "14400")
-            .parse()
-            .unwrap_or(14400),
-    );
+    let utc_offset_min: i64 = env_or("ESPORO_UTC_OFFSET_MIN", "-180")
+        .parse()
+        .unwrap_or(-180);
+    let reminder_secs: i64 = env_or("ESPORO_REMINDER_SECS", "14400")
+        .parse()
+        .unwrap_or(14400);
+
+    // Estado por alvo: uma maquina, um tracker de quorum e uma
+    // politica (lembrete) por alvo, na ordem da configuracao.
+    let primary = targets[0].name.clone();
+    let mut fetchers: Vec<UreqFetcher> = Vec::new();
+    let mut machines: Vec<StateMachine> = Vec::new();
+    let mut trackers: Vec<VerdictTracker> = Vec::new();
+    let mut policies: Vec<Policy> = Vec::new();
+    for t in &targets {
+        fetchers.push(UreqFetcher::new(
+            t.url.clone(),
+            Duration::from_secs(timeout),
+        ));
+        machines.push(StateMachine::new(t.name.clone()));
+        trackers.push(VerdictTracker::new());
+        policies.push(Policy::new(silence, utc_offset_min, reminder_secs));
+    }
+
+    // Conjunto de nos conhecidos (eu + pares), pra classificacao
+    // de hospedeiro interno x externo.
+    let mut node_set: Vec<String> = vec![node.clone()];
+    for (peer, _) in &peers {
+        node_set.push(peer.clone());
+    }
 
     let shared = Arc::new(Mutex::new(Shared {
         node: node.clone(),
         up: true,
+        targets: targets.iter().map(|t| (t.name.clone(), true)).collect(),
     }));
     {
         let shared = Arc::clone(&shared);
         std::thread::spawn(move || serve_heartbeat(&hb_addr, shared, SystemClock));
     }
 
-    let fetcher = UreqFetcher::new(url.clone(), Duration::from_secs(timeout));
     let clock = SystemClock;
-    let mut sm = StateMachine::new("gossnab");
-    let mut tracker = VerdictTracker::new();
 
     log_json(serde_json::json!({
         "ts": clock.now_unix(),
         "event": "start",
         "node": node,
-        "target": url,
+        "targets": targets.iter().map(|t| serde_json::json!({
+            "name": t.name,
+            "url": t.url,
+            "host_node": t.host_node,
+        })).collect::<Vec<_>>(),
         "interval_secs": interval,
         "peers": peers.iter().map(|(n, _)| n).collect::<Vec<_>>(),
         "channels_enabled": channels.len(),
@@ -208,75 +254,105 @@ fn main() {
 
     loop {
         let now = clock.now_unix();
-        let ok = poll_once(&fetcher);
-        if let Some(t) = sm.observe(ok, now) {
-            println!("{}", t.log_line());
-        }
-        let local_up = sm.state() == ServiceHealth::Up;
-        shared.lock().unwrap().up = local_up;
 
-        let mut obs: Observations = Default::default();
-        obs.insert(node.clone(), Some(local_up));
-        let mut host_alive = node == target_host_node;
-        for (peer, purl) in &peers {
-            let view = read_peer(purl, now);
-            if peer == &target_host_node && view.is_some() {
-                host_alive = true;
+        // 1. Sonda cada alvo contra o contrato dele.
+        let mut local: BTreeMap<String, bool> = BTreeMap::new();
+        for (i, t) in targets.iter().enumerate() {
+            let ok = poll_target(&fetchers[i], t);
+            if let Some(tr) = machines[i].observe(ok, now) {
+                println!("{}", tr.log_line());
             }
-            obs.insert(peer.clone(), view);
+            local.insert(t.name.clone(), machines[i].state() == ServiceHealth::Up);
+        }
+        {
+            let mut st = shared.lock().unwrap();
+            st.up = local.get(&primary).copied().unwrap_or(true);
+            st.targets = local.clone();
         }
 
-        // Emissor unico por canal: primeiro no vivo na ordem canonica.
-        let alive: Vec<String> = obs
-            .iter()
-            .filter_map(|(n, v)| v.map(|_| n.clone()))
-            .collect();
+        // 2. Le os heartbeats dos pares uma vez por ciclo.
+        let mut peer_views: BTreeMap<String, Option<BTreeMap<String, bool>>> = BTreeMap::new();
+        for (peer, purl) in &peers {
+            peer_views.insert(peer.clone(), read_peer(purl, now));
+        }
+
+        // Emissor unico por canal: primeiro no vivo na ordem
+        // canonica. Vivo = heartbeat fresco lido neste ciclo.
+        let mut alive_set: BTreeSet<String> = BTreeSet::new();
+        alive_set.insert(node.clone());
+        for (peer, view) in &peer_views {
+            if view.is_some() {
+                alive_set.insert(peer.clone());
+            }
+        }
+        let alive: Vec<String> = alive_set.into_iter().collect();
         let emitter = choose_emitter(&alive, &[]);
         let i_am_emitter = emitter.as_deref() == Some(node.as_str());
 
-        let classification = classify(&obs, host_alive);
-        if let Some(c) = tracker.observe(classification) {
-            log_json(serde_json::json!({
-                "ts": now,
-                "event": "quorum_transition",
-                "node": node,
-                "verdict": format!("{:?}", c.verdict),
-                "kind": c.kind.map(|k| format!("{:?}", k)),
-                "suspect": c.suspect,
-            }));
-            let alert = Alert {
-                service: "gossnab".to_string(),
-                kind: if c.verdict == Verdict::ConfirmedDown {
-                    AlertKind::Down
-                } else {
-                    AlertKind::Recovered
-                },
-                at_unix: now,
-                detail: format!("classificacao: {:?}", c.kind),
-            };
-            if i_am_emitter {
-                match policy.on_alert(alert, now) {
-                    Decision::DeliverNow(a) => dispatch_and_log(&a, &channels, &poster, now),
-                    Decision::Hold(a) => log_json(serde_json::json!({
-                        "ts": now,
-                        "event": "alert_held_silence",
-                        "service": a.service,
-                        "alert_kind": format!("{:?}", a.kind),
-                    })),
-                }
-            } else {
+        // 3. Quorum, classificacao e alerta por alvo.
+        for (i, t) in targets.iter().enumerate() {
+            let mut obs: Observations = Default::default();
+            obs.insert(node.clone(), Some(local[t.name.as_str()]));
+            for (peer, _) in &peers {
+                let view = peer_views
+                    .get(peer)
+                    .and_then(|v| v.as_ref())
+                    .and_then(|m| m.get(&t.name).copied());
+                obs.insert(peer.clone(), view);
+            }
+            // Host do alvo vivo = sou eu ou o heartbeat dele chegou.
+            let host_alive = t.host_node == node
+                || peer_views
+                    .get(&t.host_node)
+                    .map(|v| v.is_some())
+                    .unwrap_or(false);
+
+            let classification = classify_target(&obs, &t.host_node, &node_set, host_alive);
+            if let Some(c) = trackers[i].observe(classification) {
                 log_json(serde_json::json!({
                     "ts": now,
-                    "event": "alert_suppressed_not_emitter",
-                    "emitter": emitter,
+                    "event": "quorum_transition",
+                    "node": node,
+                    "service": t.name,
+                    "verdict": format!("{:?}", c.verdict),
+                    "kind": c.kind.map(|k| format!("{:?}", k)),
+                    "suspect": c.suspect,
                 }));
+                let alert = Alert {
+                    service: t.name.clone(),
+                    kind: if c.verdict == Verdict::ConfirmedDown {
+                        AlertKind::Down
+                    } else {
+                        AlertKind::Recovered
+                    },
+                    at_unix: now,
+                    detail: format!("classificacao: {:?}", c.kind),
+                };
+                if i_am_emitter {
+                    match policies[i].on_alert(alert, now) {
+                        Decision::DeliverNow(a) => dispatch_and_log(&a, &channels, &poster, now),
+                        Decision::Hold(a) => log_json(serde_json::json!({
+                            "ts": now,
+                            "event": "alert_held_silence",
+                            "service": a.service,
+                            "alert_kind": format!("{:?}", a.kind),
+                        })),
+                    }
+                } else {
+                    log_json(serde_json::json!({
+                        "ts": now,
+                        "event": "alert_suppressed_not_emitter",
+                        "service": t.name,
+                        "emitter": emitter,
+                    }));
+                }
             }
-        }
 
-        // Retidos do silencio e lembretes de queda longa.
-        if i_am_emitter {
-            for a in policy.tick("gossnab", now) {
-                dispatch_and_log(&a, &channels, &poster, now);
+            // Retidos do silencio e lembretes de queda longa, por alvo.
+            if i_am_emitter {
+                for a in policies[i].tick(&t.name, now) {
+                    dispatch_and_log(&a, &channels, &poster, now);
+                }
             }
         }
 
