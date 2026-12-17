@@ -24,6 +24,10 @@ Documento permanente do Esporo (ticket #21).
   `docs/dev/canais.md`); nenhum segredo entra na imagem.
 - Sem configuração obrigatória: com zero variáveis, o nó sobe,
   registra os canais desligados e sonda em loop.
+- Exceção deliberada (v1.1, ticket #28): `ESPORO_TARGETS`
+  presente mas inválido **aborta a subida** com `ERR_CONFIG`
+  ruidoso — configuração de alvo não tem fallback silencioso.
+  Formato e contratos em `docs/dev/contrato-sonda.md`.
 
 ## Rede e saúde
 
