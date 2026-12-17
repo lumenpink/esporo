@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Múltiplos alvos com contrato por alvo (ticket #28): `ESPORO_TARGETS` lista os alvos vigiados (`nome|url|status|trecho|no_hospedeiro`, separados por `;`) e cada alvo tem contrato próprio — status esperado + corpo igual (`=OK`, `=ok`), contido (`"pass"`, `"healthy":true`, `BANCA //`) ou só status (Home Assistant pelo 401 sem token) — com máquina de estados, quórum 2 de 3, classificação e lembrete independentes por alvo. O heartbeat passa a publicar o mapa de estado por alvo (lendo o formato antigo como `gossnab` na transição) e hospedeiro externo (Banca, Cloudflare) nunca classifica como queda de host. Configuração inválida aborta a subida com `ERR_CONFIG`; `ESPORO_TARGETS` junto do legado de alvo único é hard fail, e o legado sozinho preserva o comportamento da v1. Contratos permanentes em `docs/dev/contrato-sonda.md` e `docs/dev/quorum.md`; suíte em `tests/targets_contract.rs` com as fixtures dos corpos reais conferidos em 2026-12-17.
+
+### Added
 - Pipeline da imagem no GHCR (ticket #26): workflow dedicado `.github/workflows/image.yml`, só no GitHub (guarda de `github.server_url`), que constrói a imagem do `Dockerfile` como check em PR e publica em `ghcr.io/lumenpink/esporo:<VERSÃO>-<sha-curto>` em push na main, com login pelo `GITHUB_TOKEN` (`packages: write`) — mesmo desenho do `build-images.yml` da família gost-ci. Sem tag flutuante proibida pela GOST. Contrato permanente em `docs/dev/conteiner.md` e contrato estático em `tests/image_ci_contract.rs`; o canônico da Forgejo segue sem job de imagem.
 
 ### Fixed
